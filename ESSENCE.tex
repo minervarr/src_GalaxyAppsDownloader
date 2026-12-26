@@ -1,0 +1,27 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=2.2cm]{geometry}\usepackage{enumitem}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{ESSENCE --- src\_GalaxyAppsDownloader}\author{Doc\_Minervarr}\date{2026-12-26}
+\begin{document}\maketitle
+\section*{What this repository is}
+The reusable core of GalaxyAppsDownloader: a pure-Python (3.9+, standard library only) client of the Samsung Galaxy Store ``download list'' endpoint. Package \code{galaxyapps}. It has no dependencies, no console output and no user interaction, so another program can embed it by copying the folder \code{galaxyapps/}.
+\section*{Inside (essential)}
+\begin{description}[nosep]
+\item[\code{api.py}] Builds the request URL (model, SDK level, package), parses the XML answer into \code{ApkInfo}, scans SDK variants, \code{ApiSettings}, error types.
+\item[\code{validation.py}] Validators for device model, SDK level and package name (they protect the URL).
+\item[\code{download.py}] Streaming APK download with resume-safe temporary file, unique file names, progress callback, human errors.
+\item[\code{presets.py}] Curated data: Samsung app package names and device models, with search. Data, not a user setting.
+\end{description}
+\section*{Deliberately outside (moved to \code{test\_GalaxyAppsDownloader/cli})}
+\begin{description}[nosep]
+\item[\code{cli.py}, \code{ui.py}, \code{\_\_main\_\_.py}] The command-line front end (argparse wizard, tables, colours, progress bars): a developer/``nerd'' tool, never a release.
+\item[\code{config.py}] Persistent user configuration and history file (saved models, download folder): personal settings, belong to the front end. The core receives a plain mapping (\code{api\_settings\_from\_config}).
+\item[\code{pyproject.toml}, \code{uv.lock}] Packaging of the CLI wheel; the core has no dependencies, and the only locked package (\code{rich}) is an optional extra of the CLI. Moved with the CLI.
+\end{description}
+\section*{Platform repositories}
+None. There is no platform glue: the core only uses \code{urllib}. A public application (for example a graphical front end) would be a new \code{src\_<platform>\_GalaxyAppsDownloader} embedding this repository as a submodule. It does not exist: the author has not designed it.
+\section*{How to embed}
+Copy or submodule this repository and put its root on \code{PYTHONPATH}; then \code{from galaxyapps.api import fetch\_apk\_info} and \code{from galaxyapps.download import download\_apk}. Licence AGPL-3.0 (\code{LICENSE}).
+\section*{Future}
+Port to C++ (\code{libcurl}/own HTTP, a small XML parser) is proposed but not done: it is a three-file protocol (about 600 lines) and the Android Java sources (\code{test\_} \code{old\_android}) already contain a second implementation of the same client.
+\end{document}
